@@ -1,7 +1,7 @@
 ---
 type: project
 status: active
-due: 2026-12-04
+due: 2026-12-11
 ---
 
 # Term Paper — BU-CSC 403 Compiler Construction
@@ -21,7 +21,7 @@ Code Generation
 - Department: Computer Science, School of Computing
 - University: Babcock University, Ilishan-Remo
 - Handout date: 13 November 2026
-- Submission date: Friday 4 December 2026
+- Submission date: Friday 11 December 2026
 
 ## Requirements at a glance
 
@@ -215,3 +215,49 @@ Works with Builder 5.
 - `chapters/` — the five chapter files, her headings in her order.
 - `compiler/` — the code, with its own `ai/` planning folder.
 - `compiler/samples/` — MiniML programs and the demo dataset.
+
+## Status
+
+- `[ ]` Metadata confirmed — matric numbers, name spellings.
+- `[x]` Chapters assigned across the group.
+- `[ ]` Compiler built and running end to end.
+- `[ ]` Screenshots captured for sections 4.2 to 4.10.
+- `[ ]` Markdown converted to Word, title page and contents added.
+- `[ ]` Submitted.
+
+## Decisions settled this session (2026-12-01)
+
+- Compiler is written in **Python 3 only**. TypeScript and C++ were considered and rejected: the
+  handout names Python, and the generated code has to run for the screenshots.
+- Three languages in play: Python builds the compiler, **MiniML** is compiled, Python is the
+  target.
+- Compiler lives in `compiler/`, planned in `compiler/ai/`.
+- Hand-written regex lexer and recursive-descent parser. No `ply`, `lark`, `antlr`, `pyparsing`,
+  and no `ast`/`eval` in the compiler.
+- Model names in full: `DECISION_TREE`, `LOGISTIC_REGRESSION`.
+- `PREDICT` runs on a held-out 80/20 split with a fixed seed, so `EVALUATE` scores something real.
+- The one optimization is redundant and unreachable instruction elimination. Constant folding is
+  impossible; the language has no arithmetic.
+- Errors carry stage and line: `Syntax error, line 4: expected END`.
+- `samples/students.csv` ships with the repo, 200 generated rows, no downloads at demo time.
+- Phases map to modules one-to-one: lexer, parser, semantic, ir, optimizer, codegen. `ast_nodes`
+  and `errors` are shared, not phases.
+- Effort estimate: 14 hours of compiler, 8 hours of drafting, 4 hours of checking prose against
+  real output.
+
+## Open, next session
+
+- `[ ]` **Gate G1 is not approved.** `compiler/ai/overview.md`, `architecture.md` and `roadmap.md`
+  are written and waiting. The `<!-- -->` guidance comments are still in them; strip on approval.
+- `[ ]` Who in the group can actually write Python — the five builder slots need five coders.
+- `[x]` Chapter split across 8 members, five builders and three writers.
+- `[ ]` Names into the eight assignment slots.
+- `[ ]` Matric numbers for the 7 other members, and name spellings: roster says **Da'ap**,
+  transcript says **DAAP**.
+- `[ ]` Ask Dr Adekola whether the "mid-semester date" applied to this submission, since the
+  handout is dated 13 November and the deadline has moved to 11 December.
+- `[ ]` Run the final demo once in **Colab**, because the handout names Colab or VS Code and we
+  build in Zed. The Chapter Four screenshots should show the environment she asked for.
+- `[ ]` Three textbooks for Chapter Two, found by hand, not invented. APA 7th.
+- `[ ]` Scratch prototype from this session, phase 1 and 2 demos, lives in `/tmp/miniml_demo/`
+  (token table and AST output verified). It is disposable; rebuild properly as features 2 and 3.

@@ -2,7 +2,7 @@
 
 A mini domain-specific compiler for machine learning. MiniML programs in, Python out.
 
-BU-CSC 403 Compiler Construction — group term paper. **Submission: Friday 4 December 2026.**
+BU-CSC 403 Compiler Construction — group term paper. **Submission: Friday 11 December 2026.**
 
 ## Layout
 
