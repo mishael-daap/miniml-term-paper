@@ -1,0 +1,18 @@
+# MiniML — a legal program with two dead instructions.
+# SPLIT and SEED may repeat (semantic rule S6) and the last one wins, so the
+# earlier pair cannot change the result and phase 5 removes them.
+# Used by report section 4.7.
+
+START
+DATA "students.csv"
+FEATURES attendance, reading_hours
+TARGET passed
+MODEL DECISION_TREE
+SPLIT = 0.5
+SEED = 7
+SPLIT = 0.8
+SEED = 42
+TRAIN
+PREDICT
+EVALUATE
+END

@@ -47,8 +47,7 @@ folding stays impossible and the one optimization stays dead-code elimination.
 <features_stmt>   ::= FEATURES <identifier_list>
 <identifier_list> ::= <identifier> ( "," <identifier> )*
 <target_stmt>     ::= TARGET <identifier>
-<model_stmt>      ::= MODEL <model_name>
-<model_name>      ::= "DECISION_TREE" | "LOGISTIC_REGRESSION"
+<model_stmt>      ::= MODEL <identifier>
 <split_stmt>      ::= SPLIT "=" <numeric_literal>
 <seed_stmt>       ::= SEED "=" <numeric_literal>
 <train_stmt>      ::= TRAIN
@@ -110,12 +109,17 @@ which is what lets the parser report `Syntax error, line 4: expected END`.
 1. `DATA` is declared before anything that needs the dataset.
 2. `TARGET` is set, exactly once.
 3. `FEATURES` is non-empty, has no duplicates, and does not list the target.
-4. `MODEL` is `DECISION_TREE` or `LOGISTIC_REGRESSION`.
+4. `MODEL` names `DECISION_TREE` or `LOGISTIC_REGRESSION`. The grammar accepts any identifier after
+   `MODEL` and this check rejects the rest, so a misnamed model produces a semantic message rather
+   than a syntax error that says "expected a model name" about a word the grammar never listed.
 5. Order is workable: `SPLIT` and `SEED` before `TRAIN`, `TRAIN` before `PREDICT`, `PREDICT` before
    `EVALUATE`.
 
-`SPLIT` and `SEED` each appear at most once. The compiler never opens the data file — it checks the
-program, not the data. Reading the CSV belongs to the generated Python.
+`SPLIT` and `SEED` may each appear more than once; the last one before `TRAIN` wins, and phase 5
+removes the superseded earlier ones as dead code — that is what gives the optimizer something real
+to drop. `SPLIT` is between 0 and 1, `SEED` is a whole number, defaults are `0.8` and `42`. The
+compiler never opens the data file — it checks the program, not the data. Reading the CSV belongs to
+the generated Python.
 
 ### The dataset
 

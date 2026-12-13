@@ -50,7 +50,7 @@ data_stmt       ::= "DATA" string_literal
 features_stmt   ::= "FEATURES" identifier_list
 identifier_list ::= identifier { delimiter identifier }
 target_stmt     ::= "TARGET" identifier
-model_stmt      ::= "MODEL" model_name
+model_stmt      ::= "MODEL" ( identifier | model_name )
 model_name      ::= "DECISION_TREE" | "LOGISTIC_REGRESSION"
 split_stmt      ::= "SPLIT" operator numeric_literal
 seed_stmt       ::= "SEED" operator numeric_literal
@@ -64,12 +64,15 @@ evaluate_stmt   ::= "EVALUATE"
    S1. DATA is declared before any statement that needs the dataset.
    S2. TARGET appears exactly once.
    S3. FEATURES is non-empty, has no duplicates, and does not list the target.
-   S4. MODEL is DECISION_TREE or LOGISTIC_REGRESSION.
+   S4. MODEL names one of DECISION_TREE or LOGISTIC_REGRESSION. The grammar
+       accepts any identifier after MODEL and this rule rejects the rest, so
+       phase 3 is what turns a misnamed model into a message rather than
+       letting phase 2 call it a syntax error.
    S5. Order is workable: SPLIT and SEED before TRAIN, TRAIN before PREDICT,
        PREDICT before EVALUATE.
-
-   S6. SPLIT and SEED each appear at most once, SPLIT is 0 < n < 1, SEED is an
-       integer >= 0. Defaults: SPLIT 0.8, SEED 42.
+   S6. SPLIT is 0 < n < 1, SEED is an integer >= 0. Defaults: SPLIT 0.8, SEED 42.
+       SPLIT and SEED may each appear more than once; the last one before TRAIN
+       wins, and phase 5 removes the superseded earlier ones as dead code.
 
    The compiler never opens the data file. Reading the CSV is the generated
    program's job.

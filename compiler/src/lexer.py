@@ -49,6 +49,11 @@ KEYWORDS = {
     "LOGISTIC_REGRESSION",
 }
 
+# The two of those that can follow MODEL. Phase 2 accepts an identifier here as
+# well, so a misnamed model reaches phase 3 and gets a semantic message rather
+# than a syntax one.
+MODEL_NAMES = ("DECISION_TREE", "LOGISTIC_REGRESSION")
+
 # --- the patterns, compiled once --------------------------------------------
 # One per class, tried in a fixed order, rather than one giant alternation: the
 # order is what makes the error message good and the token table explainable.
