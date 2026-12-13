@@ -1,0 +1,14 @@
+# demo.miniml — my own test file, not a fixture.
+# One hectare of cassava turned into a student model: four features, a tree.
+
+START
+DATA "students.csv"
+FEATURES attendance, reading_hours, study_groups, previous_score
+TARGET passed
+MODEL DECISION_TREE
+SPLIT = 0.8
+SEED = 42
+TRAIN
+PREDICT
+EVALUATE
+END

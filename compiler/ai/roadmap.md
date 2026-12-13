@@ -14,26 +14,26 @@ its report section needs.
   section 4.2.
 
 ## 3. parser-and-ast
-- **Status**: pending
+- **Status**: in development
 - **Goal**: recursive descent to an AST, printed as a tree, with a clean syntax error for
   section 4.3.
 
 ## 4. semantic-and-symbol-table
-- **Status**: pending
+- **Status**: in development
 - **Goal**: dataset declared, target set, features valid, model supported, order correct —
   each with its own message, for sections 4.4 and 4.5.
 
 ## 5. ir-and-optimizer
-- **Status**: pending
+- **Status**: in development
 - **Goal**: a flat instruction list from the AST, then dead code elimination — one pass that drops
   duplicate and unreachable instructions — for sections 4.6 and 4.7.
 
 ## 6. codegen-and-runner
-- **Status**: pending
+- **Status**: in development
 - **Goal**: IR to a runnable `.py` that loads, trains, predicts and prints accuracy, plus a CLI
   that does the whole pipeline in one command, for sections 4.8 and 4.9.
 
 ## 7. test-suite
-- **Status**: pending
+- **Status**: in development
 - **Goal**: the lecturer's six test cases run as one script with pass or fail per case, for
   section 4.10.
