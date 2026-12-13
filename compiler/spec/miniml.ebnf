@@ -1,0 +1,76 @@
+(* ============================================================================
+   MiniML grammar — BU-CSC 403 Compiler Construction
+   Source of truth: compiler/ai/features/language-and-fixtures/spec.md
+   Read by:         src/parser.py, and report section 3.5
+   Version:         1, 13 December 2026
+
+   Notation:  ::=  is defined as
+              |    alternatively
+              { }  repeated zero or more times
+              [ ]  optional
+
+   Two layers, as the notes split them: the token layer is a Type 3 (regular)
+   grammar, recognised with regular expressions; the statement layer is a Type 2
+   (context-free) grammar, parsed by recursive descent.
+   ============================================================================ *)
+
+
+(* ---- Token layer: Type 3, one regular expression each -------------------- *)
+
+keyword         ::= "START" | "DATA" | "FEATURES" | "TARGET" | "MODEL"
+                  | "SPLIT" | "SEED" | "TRAIN" | "PREDICT" | "EVALUATE" | "END"
+                  | "DECISION_TREE" | "LOGISTIC_REGRESSION"
+
+identifier      ::= any string matching [A-Za-z_][A-Za-z0-9_]* that is not a keyword
+
+string_literal  ::= '"' { any character except '"' and newline } '"'
+numeric_literal ::= [0-9]+ [ "." [0-9]+ ]
+operator        ::= "="
+delimiter       ::= ","
+
+comment         ::= "#" { any character except newline } newline
+whitespace      ::= " " | "\t"
+
+(* Comments and whitespace are trivia: the scanner drops them and the parser
+   never sees them. A newline ends a statement. *)
+
+(* Model names are keywords: DECISION_TREE and LOGISTIC_REGRESSION are reserved
+   words with special meaning, not a token class of their own. *)
+
+
+(* ---- Statement layer: Type 2, recursive descent -------------------------- *)
+
+program         ::= "START" { statement } "END" EOF
+
+statement       ::= data_stmt | features_stmt | target_stmt | model_stmt
+                  | split_stmt | seed_stmt | train_stmt | predict_stmt
+                  | evaluate_stmt
+
+data_stmt       ::= "DATA" string_literal
+features_stmt   ::= "FEATURES" identifier_list
+identifier_list ::= identifier { delimiter identifier }
+target_stmt     ::= "TARGET" identifier
+model_stmt      ::= "MODEL" model_name
+model_name      ::= "DECISION_TREE" | "LOGISTIC_REGRESSION"
+split_stmt      ::= "SPLIT" operator numeric_literal
+seed_stmt       ::= "SEED" operator numeric_literal
+train_stmt      ::= "TRAIN"
+predict_stmt    ::= "PREDICT"
+evaluate_stmt   ::= "EVALUATE"
+
+
+(* ---- Rules the grammar cannot state: semantic analysis -------------------- *)
+(*
+   S1. DATA is declared before any statement that needs the dataset.
+   S2. TARGET appears exactly once.
+   S3. FEATURES is non-empty, has no duplicates, and does not list the target.
+   S4. MODEL is DECISION_TREE or LOGISTIC_REGRESSION.
+   S5. Order is workable: SPLIT and SEED before TRAIN, TRAIN before PREDICT,
+       PREDICT before EVALUATE.
+
+   S6. SPLIT and SEED each appear at most once, SPLIT is 0 < n < 1, SEED is an
+       integer >= 0. Defaults: SPLIT 0.8, SEED 42.
+
+   The compiler never opens the data file. Reading the CSV is the generated
+   program's job.
+*)

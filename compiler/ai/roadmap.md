@@ -1,21 +1,15 @@
-<!-- The single source of truth for "what's next". Fill in during Phase 1 (see ai/workflow.md).
-Each item's status is one of: pending · spec ready · in development · completed.
-The next feature to build is the first item in this file that is not completed.
-Keep this file to names, statuses, and one-line goals — all details live in ai/features/<name>/.
-When the content is final, delete these comments. -->
-
 # Roadmap
 
 Ordered so the compiler is runnable end to end early, and so each item produces the screenshot
 its report section needs.
 
 ## 1. language-and-fixtures
-- **Status**: pending
+- **Status**: completed
 - **Goal**: the MiniML grammar in EBNF, `samples/students.csv`, one valid program and four
   deliberately broken ones, so every later stage has something to chew on.
 
 ## 2. lexer
-- **Status**: pending
+- **Status**: completed
 - **Goal**: source text to a token list with line and column, printable as a table for report
   section 4.2.
 
@@ -31,8 +25,8 @@ its report section needs.
 
 ## 5. ir-and-optimizer
 - **Status**: pending
-- **Goal**: a flat instruction list from the AST, then one pass that drops duplicate and
-  unreachable instructions, for sections 4.6 and 4.7.
+- **Goal**: a flat instruction list from the AST, then dead code elimination — one pass that drops
+  duplicate and unreachable instructions — for sections 4.6 and 4.7.
 
 ## 6. codegen-and-runner
 - **Status**: pending

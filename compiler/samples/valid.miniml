@@ -1,0 +1,14 @@
+# MiniML — the one program that must compile all the way.
+# Referenced by report sections 4.2, 4.3, 4.4, 4.6, 4.8 and 4.9.
+
+START
+DATA "students.csv"
+FEATURES attendance, reading_hours, study_groups
+TARGET passed
+MODEL DECISION_TREE
+SPLIT = 0.8
+SEED = 42
+TRAIN
+PREDICT
+EVALUATE
+END

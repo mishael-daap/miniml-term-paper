@@ -1,6 +1,3 @@
-<!-- Fill this in during Phase 1 (see ai/workflow.md). When the content is final, delete all comments.
-Done well when: an agent can implement features without re-asking "how do we do X?". Keep it high-level, not code-level. -->
-
 # Architecture
 
 ## Stack
@@ -13,6 +10,9 @@ Done well when: an agent can implement features without re-asking "how do we do 
 
 Six modules, one per phase of compilation. Nothing else counts as a module.
 
+The notes count these six (notes 2 and 3); note 1 lists seven by putting "source code" at the top of
+the same list. Source code is the input, not a phase, so MiniML is a six-phase compiler.
+
 | Phase | Module | What it does |
 | --- | --- | --- |
 | 1. Lexical analysis | `src/lexer.py` | regular expressions and a hand-written scanner; source text to a token list, with line and column on every token |
@@ -21,6 +21,10 @@ Six modules, one per phase of compilation. Nothing else counts as a module.
 | 4. Intermediate code generation | `src/ir.py` | AST to a flat list of instructions, one per command |
 | 5. Code optimization | `src/optimizer.py` | the optimization pass over the IR |
 | 6. Target code generation | `src/codegen.py` | IR to Python source text |
+
+Phases 1 to 3 are the **front end** (it understands the program) and phases 5 and 6 are the
+**back end** (it builds the output), with intermediate code generation as the boundary between
+them — the notes' split, and the reason the IR exists at all.
 
 ## Data Flow
 `program.miniml` → lexer (tokens) → parser (AST) → semantic analyser (AST + symbol table) →
@@ -34,8 +38,13 @@ counted as a phase and never appear in the phase list or the Chapter Three diagr
 - `src/ast_nodes.py` — dataclasses for each node type. Written by the syntax analysis work,
   read by syntax, semantic and IR.
 - `src/symbols.py` — the symbol table: dataset, features, target, model, and which stages have
-  run. Filled during semantic analysis, read again during code generation.
-- `src/errors.py` — one error type per phase, so a syntax error never looks like a runtime error.
+  run. Names enter it during lexical and syntax analysis, it is checked and completed during
+  semantic analysis, and it is read again during code generation. The notes call it the
+  compiler's address book, built and used across the first three phases and consulted before
+  generation; that is what this file is.
+- `src/errors.py` — the error handler. Like the symbol table, it is not a phase: it works across
+  all six and is what lets each stage report `Syntax error, line 4: expected END` instead of a
+  Python traceback. One error type per phase.
 - `src/cli.py` and `src/runner.py` — the entry point that runs the six phases in order, and the
   launcher that executes the generated `.py`.
 - `spec/miniml.ebnf` — the language grammar in EBNF. Source of truth for both the parser and
@@ -45,7 +54,8 @@ counted as a phase and never appear in the phase list or the Chapter Three diagr
 
 ## Core Entities
 
-- **Token** — type, value, line, column.
+- **Token** — category (keyword, identifier, operator, literal, delimiter), lexeme, line, column.
+  The notes' five categories, and the lexeme/token distinction the notes draw.
 - **AST node** — one per command, plus the program node holding the statement list.
 - **Symbol table entry** — name, kind (dataset, feature, target, model), and the stage that
   created it.
@@ -63,9 +73,15 @@ counted as a phase and never appear in the phase list or the Chapter Three diagr
 - **`PREDICT` uses a held-out split.** The generated code splits the data 80/20 with a fixed
   seed, predicts on the test half, and prints the predictions. No input syntax to design, and
   `EVALUATE` then has something honest to score.
-- **The optimization is redundant and unreachable instruction elimination.** Duplicate
-  statements (a second `DATA`, a second `TRAIN`) and anything after the last meaningful stage are
-  removed. Constant folding does not apply here, because the language has no arithmetic.
+- **The optimization is dead code elimination**, named as the notes name it, plus removal of
+  duplicate statements (a second `DATA`, a second `TRAIN`) and anything after the last meaningful
+  stage. Constant folding is what the notes use as their example, and it does not apply here,
+  because this language has no arithmetic to fold.
+- **The IR is a flat instruction list, not three-address code.** The notes teach TAC
+  (`t1 = tax * 2`) because their examples are arithmetic. MiniML has no expressions, so each
+  instruction is an opcode plus its operands: `("LOAD_DATA", "students.csv")`. Same job — a
+  hardware-neutral middle form that the optimizer can rewrite and the generator can lower — with
+  no temporaries to number.
 - **Errors carry the stage and the line.** `Syntax error, line 4: expected END` rather than a
   stack trace. This is what makes the error screenshots in 4.2 to 4.10 legible.
 - **A sample CSV ships with the repo.** `samples/students.csv`, 200 generated rows of attendance,
