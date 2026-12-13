@@ -1,0 +1,14 @@
+# MiniML — the logistic regression twin of valid.miniml.
+# Used by the test suite, case 2, and by report section 4.8.
+
+START
+DATA "students.csv"
+FEATURES attendance, reading_hours, study_groups, previous_score
+TARGET passed
+MODEL LOGISTIC_REGRESSION
+SPLIT = 0.8
+SEED = 42
+TRAIN
+PREDICT
+EVALUATE
+END
